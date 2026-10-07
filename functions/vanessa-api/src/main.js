@@ -18,6 +18,11 @@
 import { Client, Databases, Query, ID } from 'node-appwrite';
 import crypto from 'crypto';
 
+// Modèle Claude utilisé pour les réponses de Vanessa. Haiku 4.5 = nettement moins cher que Sonnet.
+// Pour changer SANS toucher au code : variable d'environnement VANESSA_MODEL de la Function
+// (ex. claude-sonnet-5 pour revenir à l'ancien modèle).
+const CLAUDE_MODEL = process.env.VANESSA_MODEL || 'claude-haiku-4-5-20251001';
+
 // Personnalité de Vanessa — c'est ce qui est vendu : le ton, le style, les
 // expressions. Volontairement dupliqué ici plutôt qu'importé : les Functions
 // Appwrite ne partagent pas de code, et cette version "API" doit rester
@@ -59,38 +64,6 @@ function hashKey(rawKey) {
 }
 
 export default async ({ req, res, log, error }) => {
-    // --- CORS ---
-    // Nécessaire car cette Function est appelée directement par des
-    // navigateurs (ex: la page de statut publique qui interroge /health en
-    // direct) — contrairement aux appels via le SDK Appwrite classique
-    // (account, databases...), qui gèrent déjà le CORS eux-mêmes via les
-    // Platforms enregistrées sur le projet. Une Function personnalisée,
-    // elle, doit gérer ses propres en-têtes.
-    //
-    // Origine volontairement ouverte ("*") : cette API est justement
-    // destinée à être appelée depuis n'importe quel site tiers (Madame
-    // Actu, de futurs clients...) — ce n'est pas une donnée privée
-    // protégée par CORS, c'est un produit public. La vraie protection
-    // reste la clé API elle-même, jamais l'origine de la requête.
-    const CORS_HEADERS = {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, x-api-key',
-    };
-
-    // Requête préliminaire envoyée automatiquement par le navigateur avant
-    // un vrai appel cross-origin — doit recevoir les en-têtes CORS pour
-    // que le navigateur autorise ensuite la vraie requête.
-    if (req.method === 'OPTIONS') {
-        return res.send('', 204, CORS_HEADERS);
-    }
-
-    // Intercepte res.json une seule fois ici : tous les appels existants
-    // plus bas dans ce fichier (une quinzaine) en bénéficient
-    // automatiquement, sans avoir à tous les modifier un par un.
-    const originalJson = res.json.bind(res);
-    res.json = (body, statusCode = 200) => originalJson(body, statusCode, CORS_HEADERS);
-
     const client = new Client()
         .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
         .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
@@ -334,7 +307,7 @@ export default async ({ req, res, log, error }) => {
                 'anthropic-version': '2023-06-01',
             },
             body: JSON.stringify({
-                model: 'claude-sonnet-5',
+                model: CLAUDE_MODEL,
                 system: VANESSA_SYSTEM_PROMPT + lexiconContext + developerContext,
                 messages: normalized,
                 max_tokens: requestedTokens,
