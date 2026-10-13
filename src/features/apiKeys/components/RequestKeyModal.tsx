@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { apiKeyService, type ApiKey } from '../services/apiKeyService';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 interface Props {
     mode: 'new' | 'recharge';
@@ -59,7 +60,7 @@ export const RequestKeyModal = ({ mode, existingKey, onClose, onDone }: Props) =
             <div className="bg-white rounded-3xl p-6 w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto">
                 {done ? (
                     <div className="text-center space-y-3 py-4">
-                        <div className="text-4xl">✅</div>
+                        <div className=""><CheckCircle2 className="w-11 h-11 text-ochre mx-auto" aria-hidden="true" /></div>
                         <p className="text-sm text-gray-600">
                             Demande envoyée ! On te recontacte sur WhatsApp ou par email pour confirmer le paiement
                             {mode === 'new' ? ' — ta clé apparaîtra ici une fois validée.' : ' — ton quota sera ajouté au restant dès validation.'}
@@ -72,7 +73,7 @@ export const RequestKeyModal = ({ mode, existingKey, onClose, onDone }: Props) =
                             <h2 className="text-lg font-bold text-gray-800">
                                 {mode === 'recharge' ? `Recharger "${existingKey?.name}"` : 'Demander une nouvelle clé'}
                             </h2>
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-gray-600 mt-1">
                                 Aucun paiement en ligne pour l'instant : indique ta proposition, on te recontacte pour la confirmer.
                             </p>
                         </div>
@@ -88,7 +89,7 @@ export const RequestKeyModal = ({ mode, existingKey, onClose, onDone }: Props) =
 
                             {error && (
                                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">
-                                    ❌ {error}
+                                    <XCircle className="inline-block w-[1.1em] h-[1.1em] align-[-0.18em] mr-1.5 shrink-0" aria-hidden="true" /> {error}
                                 </div>
                             )}
 

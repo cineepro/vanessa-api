@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Mail, XCircle } from 'lucide-react';
 
 export const RegisterForm = () => {
     const [name, setName] = useState('');
@@ -34,11 +35,11 @@ export const RegisterForm = () => {
     if (done) {
         return (
             <div className="text-center space-y-4">
-                <div className="text-4xl">📧</div>
+                <div className=""><Mail className="w-11 h-11 text-ochre mx-auto" aria-hidden="true" /></div>
                 <p className="text-sm text-gray-600">
                     Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter.
                 </p>
-                <Link to="/connexion" className="text-brand font-semibold hover:underline text-sm">
+                <Link to="/connexion" className="text-ochre font-semibold hover:underline text-sm">
                     Aller à la connexion
                 </Link>
             </div>
@@ -53,7 +54,7 @@ export const RegisterForm = () => {
 
             {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">
-                    ❌ {error}
+                    <XCircle className="inline-block w-[1.1em] h-[1.1em] align-[-0.18em] mr-1.5 shrink-0" aria-hidden="true" /> {error}
                 </div>
             )}
 
@@ -63,7 +64,7 @@ export const RegisterForm = () => {
 
             <p className="text-center text-sm text-gray-500">
                 Déjà un compte (même celui de Ça Parle) ?{' '}
-                <Link to="/connexion" className="text-brand font-semibold hover:underline">Connecte-toi</Link>
+                <Link to="/connexion" className="text-ochre font-semibold hover:underline">Connecte-toi</Link>
             </p>
         </form>
     );

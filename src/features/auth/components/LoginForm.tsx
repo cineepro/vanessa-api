@@ -5,6 +5,7 @@ import { authService } from '../services/authService';
 import { useAuthStore } from '@/store/authStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { XCircle } from 'lucide-react';
 
 export const LoginForm = () => {
     const navigate = useNavigate();
@@ -40,7 +41,7 @@ export const LoginForm = () => {
 
             {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">
-                    ❌ {error}
+                    <XCircle className="inline-block w-[1.1em] h-[1.1em] align-[-0.18em] mr-1.5 shrink-0" aria-hidden="true" /> {error}
                 </div>
             )}
 
@@ -50,9 +51,9 @@ export const LoginForm = () => {
 
             <p className="text-center text-sm text-gray-500">
                 Pas encore de compte ?{' '}
-                <Link to="/inscription" className="text-brand font-semibold hover:underline">Crée-en un</Link>
+                <Link to="/inscription" className="text-ochre font-semibold hover:underline">Crée-en un</Link>
             </p>
-            <p className="text-center text-xs text-gray-400">
+            <p className="text-center text-xs text-gray-600">
                 Le même compte fonctionne aussi sur Ça Parle (kinemaplus.com).
             </p>
         </form>

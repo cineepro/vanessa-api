@@ -6,6 +6,7 @@ import { RequestKeyModal } from '@/features/apiKeys/components/RequestKeyModal';
 import type { ApiKey } from '@/features/apiKeys/services/apiKeyService';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { KeyRound, XCircle, Plus } from 'lucide-react';
 
 export default function ConsolePage() {
     const { keys, requests, loading, error, refresh } = useApiKeys();
@@ -30,13 +31,13 @@ export default function ConsolePage() {
     const pendingRequests = requests.filter((r) => r.status === 'pending');
 
     return (
-        <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+        <div className="max-w-5xl mx-auto px-4 py-10 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-800">Console développeur</h1>
-                    <p className="text-sm text-gray-400 mt-1">Gère tes clés Vanessa API et suis leur consommation.</p>
+                    <h1 className="font-display text-3xl font-bold text-ink">Console développeur</h1>
+                    <p className="text-sm text-gray-600 mt-1">Gère tes clés Vanessa API et suis leur consommation.</p>
                 </div>
-                <Button onClick={() => setModalMode('new')}>+ Nouvelle clé</Button>
+                <Button onClick={() => setModalMode('new')}><Plus className="h-4 w-4" aria-hidden="true" /> Nouvelle clé</Button>
             </div>
 
             {pendingRequests.length > 0 && (
@@ -45,7 +46,7 @@ export default function ConsolePage() {
                         {pendingRequests.length} demande{pendingRequests.length > 1 ? 's' : ''} en attente de validation
                     </p>
                     {pendingRequests.map((r) => (
-                        <p key={r.$id} className="text-xs text-amber-700">
+                        <p key={r.$id} className="text-sm text-amber-700">
                             • {r.type === 'recharge' ? 'Recharge' : 'Nouvelle clé'} — {r.tokensRequested.toLocaleString('fr-FR')} tokens pour {r.amount.toLocaleString('fr-FR')} FCFA
                         </p>
                     ))}
@@ -53,14 +54,14 @@ export default function ConsolePage() {
             )}
 
             {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">❌ {error}</div>
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm"><XCircle className="inline-block w-[1.1em] h-[1.1em] align-[-0.18em] mr-1.5 shrink-0" aria-hidden="true" /> {error}</div>
             )}
 
             {loading ? (
-                <p className="text-sm text-gray-400 text-center py-10">Chargement...</p>
+                <p className="text-sm text-gray-600 text-center py-10">Chargement...</p>
             ) : keys.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center space-y-3">
-                    <div className="text-3xl">🔑</div>
+                    <div className=""><KeyRound className="w-9 h-9 text-ochre mx-auto" aria-hidden="true" /></div>
                     <p className="text-sm text-gray-500">Tu n'as pas encore de clé active.</p>
                     <Button onClick={() => setModalMode('new')}>Demander ma première clé</Button>
                 </div>
@@ -75,7 +76,7 @@ export default function ConsolePage() {
             <div className="bg-white rounded-2xl border border-gray-100 p-5">
                 <p className="text-sm text-gray-600">
                     Besoin d'aide pour intégrer l'API ? Consulte la{' '}
-                    <Link to="/documentation" className="text-brand font-semibold hover:underline">documentation</Link>.
+                    <Link to="/documentation" className="text-ochre font-semibold hover:underline">documentation</Link>.
                 </p>
             </div>
 

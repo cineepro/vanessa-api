@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { account } from '@/api/appwrite';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 export default function EmailConfirmedPage() {
     const [searchParams] = useSearchParams();
@@ -25,17 +26,17 @@ export default function EmailConfirmedPage() {
                 {status === 'loading' && <p className="text-sm text-gray-400">Vérification en cours...</p>}
                 {status === 'success' && (
                     <>
-                        <div className="text-4xl">✅</div>
+                        <div className=""><CheckCircle2 className="w-11 h-11 text-ochre mx-auto" aria-hidden="true" /></div>
                         <p className="text-sm text-gray-700">Email confirmé ! Tu peux maintenant te connecter.</p>
                     </>
                 )}
                 {status === 'error' && (
                     <>
-                        <div className="text-4xl">⚠️</div>
+                        <div className=""><AlertTriangle className="w-11 h-11 text-ochre mx-auto" aria-hidden="true" /></div>
                         <p className="text-sm text-gray-700">Lien invalide ou expiré.</p>
                     </>
                 )}
-                <Link to="/connexion" className="text-brand font-semibold hover:underline text-sm">
+                <Link to="/connexion" className="text-ochre font-semibold hover:underline text-sm">
                     Aller à la connexion
                 </Link>
             </div>

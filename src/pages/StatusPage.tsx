@@ -1,7 +1,9 @@
 // src/pages/StatusPage.tsx — Vanessa API Platform
 import { useState, useEffect, useCallback } from 'react';
-import { TopNav } from '@/components/layout/TopNav';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { VANESSA_API_URL } from '@/api/constants';
+import { PageHeader, Section, Container } from '@/components/site/blocks';
 
 interface HealthResponse {
     status: 'ok' | 'degraded';
@@ -70,56 +72,58 @@ export default function StatusPage() {
     const isDown = !!error || health?.status === 'degraded';
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <TopNav />
-            <div className="max-w-xl mx-auto px-4 py-16">
-                <div className="text-center mb-8">
-                    <h1 className="text-2xl font-bold text-gray-800">Statut de Vanessa API</h1>
-                    <p className="text-sm text-gray-400 mt-1">Vérification en direct, toutes les 60 secondes.</p>
-                </div>
-
-                <div className={`rounded-3xl border p-6 text-center ${
-                    loading ? 'bg-gray-50 border-gray-200' : isUp ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
-                }`}>
-                    <div className="flex items-center justify-center gap-3 mb-2">
-                        <span className={`w-3 h-3 rounded-full ${loading ? 'bg-gray-300' : isUp ? 'bg-green-500' : 'bg-red-500'}`} />
-                        <p className="text-lg font-bold text-gray-800">
-                            {loading ? 'Vérification...' : isUp ? 'Tout fonctionne' : isDown ? 'Problème détecté' : 'Statut inconnu'}
-                        </p>
+        <>
+            <PageHeader eyebrow="Développeurs" title="Statut de l’API" intro="Vérification en direct, toutes les 60 secondes." />
+            <Section>
+                <Container className="!px-0 max-w-xl">
+                    <div
+                        role="status"
+                        className={`rounded-3xl border p-6 text-center ${
+                            loading ? 'border-gray-200 bg-gray-50' : isUp ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'
+                        }`}
+                    >
+                        <div className="mb-2 flex items-center justify-center gap-3">
+                            {loading ? (
+                                <Loader2 className="h-6 w-6 animate-spin text-gray-600" aria-hidden="true" />
+                            ) : isUp ? (
+                                <CheckCircle2 className="h-6 w-6 text-green-600" aria-hidden="true" />
+                            ) : (
+                                <AlertTriangle className="h-6 w-6 text-red-600" aria-hidden="true" />
+                            )}
+                            <p className="font-display text-xl font-bold text-ink">
+                                {loading ? 'Vérification…' : isUp ? 'Tout fonctionne' : isDown ? 'Problème détecté' : 'Statut inconnu'}
+                            </p>
+                        </div>
+                        {lastChecked && (
+                            <p className="text-sm text-gray-600">Dernière vérification : {lastChecked.toLocaleTimeString('fr-FR')}</p>
+                        )}
                     </div>
-                    {lastChecked && (
-                        <p className="text-xs text-gray-400">
-                            Dernière vérification : {lastChecked.toLocaleTimeString('fr-FR')}
-                        </p>
+
+                    {health && (
+                        <div className="mt-4 divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
+                            <StatusRow label="Base de données" ok={health.database === 'ok'} />
+                            <StatusRow label="Service IA" ok={health.anthropic === 'configured'} />
+                        </div>
                     )}
-                </div>
 
-                {health && (
-                    <div className="mt-4 bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
-                        <StatusRow label="Base de données" ok={health.database === 'ok'} />
-                        <StatusRow label="Service IA" ok={health.anthropic === 'configured'} />
-                    </div>
-                )}
+                    {error && <p className="mt-4 text-center text-base text-red-600">{error}</p>}
 
-                {error && (
-                    <p className="text-sm text-red-500 text-center mt-4">{error}</p>
-                )}
-
-                <p className="text-xs text-gray-400 text-center mt-8">
-                    Un problème persistant ? Contacte-nous depuis ta{' '}
-                    <a href="/console" className="text-brand hover:underline">console développeur</a>.
-                </p>
-            </div>
-        </div>
+                    <p className="mt-8 text-center text-base text-gray-700">
+                        Un problème persistant ? Écrivez-nous depuis la{' '}
+                        <Link to="/contact" className="font-semibold text-ochre underline">page contact</Link>.
+                    </p>
+                </Container>
+            </Section>
+        </>
     );
 }
 
 function StatusRow({ label, ok }: { label: string; ok: boolean }) {
     return (
         <div className="flex items-center justify-between px-5 py-3">
-            <span className="text-sm text-gray-600">{label}</span>
-            <span className={`text-xs font-semibold ${ok ? 'text-green-600' : 'text-red-500'}`}>
-                {ok ? '● Opérationnel' : '● Indisponible'}
+            <span className="text-base text-gray-700">{label}</span>
+            <span className={`text-sm font-semibold ${ok ? 'text-green-700' : 'text-red-600'}`}>
+                {ok ? 'Opérationnel' : 'Indisponible'}
             </span>
         </div>
     );

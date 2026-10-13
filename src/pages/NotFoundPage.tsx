@@ -1,12 +1,14 @@
-// src/pages/NotFoundPage.tsx — Vanessa API Platform
+// src/pages/NotFoundPage.tsx — Site officiel Vanessa
 import { Link } from 'react-router-dom';
+import { buttonClasses } from '@/components/ui/button';
 
 export default function NotFoundPage() {
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-3">
-            <p className="text-6xl">🔮</p>
-            <p className="text-gray-500">Cette page n'existe pas.</p>
-            <Link to="/" className="text-brand font-semibold hover:underline">Retour à l'accueil</Link>
+        <div className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center">
+            <img src="/vanessa-avatar.png" alt="" className="h-24 w-24 rounded-full object-cover ring-4 ring-brand" />
+            <h1 className="font-display text-3xl font-bold text-ink">Cette page n’existe pas.</h1>
+            <p className="max-w-md text-lg text-gray-700">Même Vanessa ne l’a pas trouvée. Revenons à l’accueil.</p>
+            <Link to="/" className={buttonClasses('primary', 'lg')}>Retour à l’accueil</Link>
         </div>
     );
 }

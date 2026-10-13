@@ -1,83 +1,77 @@
-// src/pages/DocumentationPage.tsx — Vanessa API Platform
-import { TopNav } from '@/components/layout/TopNav';
+// src/pages/DocumentationPage.tsx — Site officiel Vanessa : référence de l'API
+import { Link } from 'react-router-dom';
+import { Container, PageHeader, Section, CodeBlock, InlineCode } from '@/components/site/blocks';
 import { VANESSA_API_URL } from '@/api/constants';
 
-const CodeBlock = ({ children }: { children: string }) => (
-    <pre className="bg-gray-900 text-gray-200 rounded-2xl p-5 overflow-x-auto text-xs font-mono leading-relaxed my-4">
-        {children}
-    </pre>
+const ERRORS: [string, string][] = [
+    ['400', 'Requête mal formée (voir le message d’erreur retourné).'],
+    ['401', 'Clé API manquante ou invalide.'],
+    ['403', 'Clé en attente de validation ou suspendue.'],
+    ['429', 'Trop de requêtes (plus de 20 par minute) ou quota de tokens épuisé. Patientez ou rechargez depuis la console.'],
+];
+
+const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
+    <h2 id={id} className="mt-12 scroll-mt-24 font-display text-2xl font-bold text-ink first:mt-0">{children}</h2>
 );
+const P = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-lg leading-relaxed text-gray-700">{children}</p>;
+
+const TOC = [
+    ['auth', 'Authentification'], ['endpoint', 'Point d’accès'], ['requete', 'Requête'], ['context', 'Le champ context'],
+    ['reponse', 'Réponse'], ['historique', 'Historique'], ['limites', 'Limites'], ['erreurs', 'Erreurs'], ['bonnes-pratiques', 'Bonnes pratiques'],
+];
 
 export default function DocumentationPage() {
     const apiUrl = VANESSA_API_URL || 'https://api.kinemaplus.com';
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <TopNav />
-            <div className="max-w-3xl mx-auto px-4 py-12 space-y-10">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-800">Documentation</h1>
-                    <p className="text-gray-500 mt-2">Tout ce qu'il faut pour intégrer Vanessa dans votre projet.</p>
-                </div>
+        <>
+            <PageHeader eyebrow="Développeurs" title="Documentation de l’API" intro="Tout ce qu’il faut pour intégrer Vanessa dans votre projet." />
+            <Section>
+                <Container className="!px-0">
+                    <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
+                        <nav aria-label="Sur cette page" className="lg:sticky lg:top-24 lg:self-start">
+                            <p className="mb-2 font-display font-semibold text-ink">Sur cette page</p>
+                            <ul className="flex flex-wrap gap-2 lg:block lg:space-y-1">
+                                {TOC.map(([id, label]) => (
+                                    <li key={id}><a href={`#${id}`} className="inline-block rounded-full px-3 py-1 text-base text-gray-700 hover:bg-brand-tint lg:block lg:rounded-lg lg:px-2">{label}</a></li>
+                                ))}
+                            </ul>
+                        </nav>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Authentification</h2>
-                    <p className="text-sm text-gray-600">
-                        Chaque requête doit inclure votre clé API dans l'en-tête <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">x-api-key</code>.
-                        Récupérez votre clé depuis votre <a href="/console" className="text-brand font-semibold hover:underline">console développeur</a>.
-                    </p>
-                </section>
+                        <div className="min-w-0 max-w-3xl">
+                            <H2 id="auth">Authentification</H2>
+                            <P>
+                                Chaque requête doit inclure votre clé API dans l’en-tête <InlineCode>x-api-key</InlineCode>.
+                                Récupérez-la depuis votre <Link to="/console" className="font-semibold text-ochre underline">console développeur</Link>.
+                            </P>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Point d'accès</h2>
-                    <CodeBlock>{`POST ${apiUrl}/v1`}</CodeBlock>
-                    <p className="text-sm text-gray-600">
-                        Le chemin <code className="bg-gray-100 px-1 rounded text-xs">/v1</code> est celui à utiliser
-                        systématiquement — il garantit que ton intégration continue de fonctionner même si une
-                        future version de l'API venait à changer.
-                    </p>
-                </section>
+                            <H2 id="endpoint">Point d’accès</H2>
+                            <CodeBlock label="HTTP">{`POST ${apiUrl}/v1`}</CodeBlock>
+                            <P>Utilisez toujours le chemin <InlineCode>/v1</InlineCode> : votre intégration continuera de fonctionner même si une version future de l’API change.</P>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Requête</h2>
-                    <p className="text-sm text-gray-600 mb-2">
-                        Un tableau de messages, comme sur la plupart des API conversationnelles. Le premier message doit
-                        avoir le rôle <code className="bg-gray-100 px-1 rounded text-xs">user</code>.
-                    </p>
-                    <CodeBlock>{`{
+                            <H2 id="requete">Requête</H2>
+                            <P>Un tableau de messages, comme sur la plupart des API conversationnelles. Le premier message doit avoir le rôle <InlineCode>user</InlineCode>.</P>
+                            <CodeBlock label="JSON">{`{
   "messages": [
     { "role": "user", "content": "Salut Vanessa, comment ça va ?" }
   ],
-  "context": "..."     // optionnel, voir section dédiée ci-dessous
+  "context": "...",     // optionnel, 2000 caractères maximum
   "max_tokens": 300     // optionnel, 300 par défaut, 1024 maximum
 }`}</CodeBlock>
-                </section>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Le champ <code className="bg-gray-100 px-1.5 py-0.5 rounded text-base">context</code> — cadrer une conversation</h2>
-                    <p className="text-sm text-gray-600 mb-2">
-                        Un texte libre (2000 caractères maximum) qui vient s'ajouter aux instructions de Vanessa — pour
-                        cadrer une conversation autour d'un thème, ou fournir du contenu qu'elle ne connaît pas
-                        autrement (un article, un sujet précis...).
-                    </p>
-                    <p className="text-sm text-gray-600 mb-2">
-                        <strong>Ce n'est pas un champ "system" classique</strong> : il ne peut jamais remplacer ni
-                        désactiver le ton, le style ou les garde-fous de Vanessa — il s'ajoute simplement en complément.
-                        C'est ce qui garantit que Vanessa reste elle-même, avec sa personnalité et ses limites de
-                        sécurité intactes, quel que soit le site ou l'application où elle est intégrée.
-                    </p>
-                    <CodeBlock>{`{
+                            <H2 id="context">Le champ <InlineCode>context</InlineCode> : cadrer une conversation</H2>
+                            <P>Un texte libre (2000 caractères maximum) qui s’ajoute aux instructions de Vanessa, pour cadrer une conversation autour d’un thème ou lui fournir un contenu qu’elle ne connaît pas (un article, un sujet précis).</P>
+                            <P><strong className="text-ink">Ce n’est pas un champ « system » classique.</strong> Il ne peut jamais remplacer ni désactiver le ton, le style ou les garde-fous de Vanessa : il s’ajoute en complément. Vanessa reste elle-même, avec sa personnalité et ses limites de sécurité, quel que soit le site où elle est intégrée.</P>
+                            <CodeBlock label="JSON">{`{
   "messages": [
     { "role": "user", "content": "Raconte-moi une histoire" }
   ],
-  "context": "Cadre toutes tes réponses autour du thème jeunes & aventures."
+  "context": "Cadre toutes tes réponses autour du thème jeunes et aventures."
 }`}</CodeBlock>
-                </section>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Réponse</h2>
-                    <CodeBlock>{`{
-  "reply": "Wèèh ça va, et toi ? 👀",
+                            <H2 id="reponse">Réponse</H2>
+                            <CodeBlock label="JSON">{`{
+  "reply": "Wèèh ça va, et toi ?",
   "usage": {
     "input_tokens": 24,
     "output_tokens": 18,
@@ -85,97 +79,58 @@ export default function DocumentationPage() {
     "tokens_remaining": 999958
   }
 }`}</CodeBlock>
-                </section>
+                            <P>Le champ <InlineCode>tokens_remaining</InlineCode> indique le quota restant sur votre clé après cette requête.</P>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Exemple — cURL</h2>
-                    <CodeBlock>{`curl ${apiUrl}/v1 \\
-  -H "x-api-key: cp_live_votre_cle" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "messages": [
-      { "role": "user", "content": "Raconte-moi un ragot" }
-    ]
-  }'`}</CodeBlock>
-                </section>
-
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Exemple — JavaScript</h2>
-                    <CodeBlock>{`const response = await fetch("${apiUrl}/v1", {
-  method: "POST",
-  headers: {
-    "x-api-key": "cp_live_votre_cle",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    messages: [{ role: "user", content: "Salut Vanessa !" }],
-  }),
-});
-
-const data = await response.json();
-console.log(data.reply);`}</CodeBlock>
-                </section>
-
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Exemple — Python</h2>
-                    <CodeBlock>{`import requests
-
-response = requests.post(
-    "${apiUrl}/v1",
-    headers={"x-api-key": "cp_live_votre_cle"},
-    json={"messages": [{"role": "user", "content": "Salut Vanessa !"}]},
-)
-
-print(response.json()["reply"])`}</CodeBlock>
-                </section>
-
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Conserver l'historique d'une conversation</h2>
-                    <p className="text-sm text-gray-600 mb-2">
-                        L'API est sans état : c'est à vous de renvoyer l'historique complet à chaque appel pour que
-                        Vanessa garde le contexte, en alternant les rôles <code className="bg-gray-100 px-1 rounded text-xs">user</code> et <code className="bg-gray-100 px-1 rounded text-xs">assistant</code>.
-                    </p>
-                    <CodeBlock>{`{
+                            <H2 id="historique">Conserver l’historique</H2>
+                            <P>L’API est sans état : renvoyez l’historique complet à chaque appel pour que Vanessa garde le fil, en alternant les rôles <InlineCode>user</InlineCode> et <InlineCode>assistant</InlineCode>.</P>
+                            <CodeBlock label="JSON">{`{
   "messages": [
     { "role": "user", "content": "Salut Vanessa !" },
-    { "role": "assistant", "content": "Wèèh ça va, et toi ? 👀" },
+    { "role": "assistant", "content": "Wèèh ça va, et toi ?" },
     { "role": "user", "content": "Ça va, dis-moi un truc drôle" }
   ]
 }`}</CodeBlock>
-                </section>
 
-                <section>
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">Erreurs</h2>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left border-collapse">
-                            <thead>
-                                <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
-                                    <th className="py-2 pr-4">Code</th>
-                                    <th className="py-2">Signification</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-gray-600">
-                                <tr className="border-b border-gray-100">
-                                    <td className="py-2 pr-4 font-mono text-xs">401</td>
-                                    <td className="py-2">Clé API manquante ou invalide</td>
-                                </tr>
-                                <tr className="border-b border-gray-100">
-                                    <td className="py-2 pr-4 font-mono text-xs">403</td>
-                                    <td className="py-2">Clé en attente de validation ou suspendue</td>
-                                </tr>
-                                <tr className="border-b border-gray-100">
-                                    <td className="py-2 pr-4 font-mono text-xs">429</td>
-                                    <td className="py-2">Quota de tokens épuisé — rechargez depuis la console</td>
-                                </tr>
-                                <tr>
-                                    <td className="py-2 pr-4 font-mono text-xs">400</td>
-                                    <td className="py-2">Requête mal formée (voir le message d'erreur retourné)</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                            <H2 id="limites">Limites</H2>
+                            <ul className="mt-3 list-disc space-y-1 pl-6 text-lg text-gray-700">
+                                <li><strong className="text-ink">20 requêtes par minute</strong> et par clé.</li>
+                                <li><InlineCode>max_tokens</InlineCode> : 300 par défaut, 1024 au maximum.</li>
+                                <li><InlineCode>context</InlineCode> : 2000 caractères au maximum.</li>
+                                <li>Quota de tokens propre à chaque clé, rechargeable à tout moment.</li>
+                            </ul>
+
+                            <H2 id="erreurs">Erreurs</H2>
+                            <div className="mt-4 overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                                <table className="w-full border-collapse text-left text-base">
+                                    <thead>
+                                        <tr className="border-b border-gray-200 bg-sand text-sm text-gray-700">
+                                            <th scope="col" className="px-4 py-3">Code</th>
+                                            <th scope="col" className="px-4 py-3">Signification</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {ERRORS.map(([code, text]) => (
+                                            <tr key={code} className="border-b border-gray-100 last:border-0">
+                                                <td className="px-4 py-3 font-mono font-semibold text-ink">{code}</td>
+                                                <td className="px-4 py-3 text-gray-700">{text}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <H2 id="bonnes-pratiques">Bonnes pratiques</H2>
+                            <ul className="mt-3 list-disc space-y-1 pl-6 text-lg text-gray-700">
+                                <li>Appelez l’API depuis votre serveur : une clé placée dans du code public peut être volée.</li>
+                                <li>Gérez le code 429 en attendant quelques secondes avant de réessayer.</li>
+                                <li>Indiquez clairement à vos utilisateurs qu’ils parlent à une intelligence artificielle.</li>
+                                <li>Limitez la taille de l’historique renvoyé pour économiser vos tokens.</li>
+                            </ul>
+                            <P>Un exemple complet en trois langages se trouve dans le <Link to="/developpeurs/demarrage" className="font-semibold text-ochre underline">démarrage rapide</Link>.</P>
+                        </div>
                     </div>
-                </section>
-            </div>
-        </div>
+                </Container>
+            </Section>
+        </>
     );
 }

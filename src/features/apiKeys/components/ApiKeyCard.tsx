@@ -38,7 +38,7 @@ export const ApiKeyCard = ({ apiKey, onRequestRecharge, onRevoked }: Props) => {
             <div className="flex items-start justify-between">
                 <div>
                     <p className="font-semibold text-gray-800">{apiKey.name}</p>
-                    <p className="text-xs text-gray-400 font-mono mt-0.5">{apiKey.keyPrefix}</p>
+                    <p className="text-xs text-gray-600 font-mono mt-0.5">{apiKey.keyPrefix}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     {apiKey.isPartner && (
@@ -59,7 +59,7 @@ export const ApiKeyCard = ({ apiKey, onRequestRecharge, onRevoked }: Props) => {
                         style={{ width: `${percentUsed}%` }}
                     />
                 </div>
-                <p className="text-xs text-gray-400 mt-1">{apiKey.tokensRemaining.toLocaleString('fr-FR')} tokens restants</p>
+                <p className="text-xs text-gray-600 mt-1">{apiKey.tokensRemaining.toLocaleString('fr-FR')} tokens restants</p>
             </div>
 
             <div className="flex gap-2 pt-1">

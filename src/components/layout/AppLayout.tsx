@@ -1,11 +1,4 @@
-// src/components/layout/AppLayout.tsx — Vanessa API Platform
-import { TopNav } from './TopNav';
-
-export const AppLayout = ({ children }: { children: React.ReactNode }) => {
-    return (
-        <div className="min-h-screen bg-gray-50">
-            <TopNav />
-            <main>{children}</main>
-        </div>
-    );
-};
+// src/components/layout/AppLayout.tsx — Site officiel Vanessa
+// L'en-tête et le pied de page sont désormais fournis par SiteLayout
+// (voir router/AppRouter.tsx) : ce composant ne fait plus que passer le contenu.
+export const AppLayout = ({ children }: { children: React.ReactNode }) => <>{children}</>;

@@ -1,0 +1,7 @@
+SITE OFFICIEL VANESSA (vanessa-api) - fichiers modifies ou nouveaux, avec leurs chemins d'origine.
+
+1. Copiez-les par-dessus le projet (en respectant les dossiers).
+2. SUPPRIMEZ l'ancien fichier : src/components/layout/TopNav.tsx
+3. Lancez : npm install   (nouvelles dependances : lucide-react, @fontsource-variable/bricolage-grotesque, @fontsource-variable/figtree)
+4. Ajoutez dans .env (et dans Netlify) : VITE_APP_URL=https://kinemaplus.com
+5. npm run build pour verifier.
