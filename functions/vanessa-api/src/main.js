@@ -287,6 +287,7 @@ export default async ({ req, res, log, error }) => {
                 const lexicon = await databases.listDocuments(DATABASE_ID, COLLECTION_VANESSA_KNOWLEDGE, [
                     Query.equal('active', true),
                     Query.equal('category', LEXICON_CATEGORY),
+                    Query.orderAsc('$createdAt'), // ordre stable : indispensable pour que le cache de prompt reste valide
                     Query.limit(50),
                 ]);
                 if (lexicon.documents.length > 0) {
@@ -308,7 +309,16 @@ export default async ({ req, res, log, error }) => {
             },
             body: JSON.stringify({
                 model: CLAUDE_MODEL,
-                system: VANESSA_SYSTEM_PROMPT + lexiconContext + developerContext,
+                // Deux blocs : la partie fixe (personnalité + lexique, identique
+                // pour tout le monde) est marquée "cacheable" — Anthropic la
+                // relit alors à ~10 % du prix quand elle est déjà en cache.
+                // Le contexte du développeur, qui change à chaque message,
+                // reste hors cache. Aucun changement pour Vanessa : le texte
+                // envoyé à Claude est exactement le même qu'avant.
+                system: [
+                    { type: 'text', text: VANESSA_SYSTEM_PROMPT + lexiconContext, cache_control: { type: 'ephemeral' } },
+                    ...(developerContext ? [{ type: 'text', text: developerContext.trimStart() }] : []),
+                ],
                 messages: normalized,
                 max_tokens: requestedTokens,
             }),
@@ -330,7 +340,12 @@ export default async ({ req, res, log, error }) => {
         const textBlock = data.content?.find((b) => b.type === 'text');
         if (!textBlock) log(`⚠️ Aucun bloc "text" dans la réponse Claude : ${JSON.stringify(data.content)}`);
         const reply = textBlock?.text?.trim() || '';
-        const tokensIn = data.usage?.input_tokens || 0;
+        // Avec le cache, Anthropic sépare les jetons en 3 compteurs. On les
+        // additionne pour que le décompte client reste identique à avant.
+        const cacheRead = data.usage?.cache_read_input_tokens || 0;
+        const cacheWrite = data.usage?.cache_creation_input_tokens || 0;
+        const tokensIn = (data.usage?.input_tokens || 0) + cacheRead + cacheWrite;
+        log(`[usage] entrée ${tokensIn} jetons (dont ${cacheRead} lus du cache, ${cacheWrite} écrits au cache), sortie ${data.usage?.output_tokens || 0}`);
         const tokensOut = data.usage?.output_tokens || 0;
         const consumed = tokensIn + tokensOut;
 
