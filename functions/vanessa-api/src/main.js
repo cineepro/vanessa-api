@@ -17,6 +17,7 @@
 // pourrait continuer à générer des coûts. Ne jamais inverser cet ordre.
 import { Client, Databases, Query, ID } from 'node-appwrite';
 import crypto from 'crypto';
+import { qdrantEnabled, searchLexicon, searchText } from './qdrant.js';
 
 // Modèle Claude utilisé pour les réponses de Vanessa. Haiku 4.5 = nettement moins cher que Sonnet.
 // Pour changer SANS toucher au code : variable d'environnement VANESSA_MODEL de la Function
@@ -282,17 +283,33 @@ export default async ({ req, res, log, error }) => {
         // externe, sans duplication de saisie. Toujours entièrement
         // incluses (pas de recherche par pertinence ici).
         let lexiconContext = '';
-        if (COLLECTION_VANESSA_KNOWLEDGE) {
+        const LEXICON_INTRO = '\n\nVOCABULAIRE À RÉUTILISER (mélange-les naturellement, sans les entasser) :\n';
+        let lexiconSource = 'aucun';
+        // 1) Recherche Qdrant : seules les expressions utiles à CE message partent vers Claude.
+        if (qdrantEnabled()) {
+            try {
+                const picked = await searchLexicon(searchText(normalized), {
+                    relevant: Number(process.env.VANESSA_LEXIQUE_PERTINENTES) || 8,
+                    random: Number(process.env.VANESSA_LEXIQUE_HASARD) || 4,
+                });
+                lexiconContext = LEXICON_INTRO + picked.map((c) => `- ${c}`).join('\n');
+                lexiconSource = `qdrant (${picked.length})`;
+            } catch (qErr) {
+                log(`⚠️ Qdrant indisponible, lexique complet utilisé : ${qErr.message}`);
+            }
+        }
+        // 2) Repli (ou Qdrant non configuré) : lexique complet, comme avant.
+        if (!lexiconContext && COLLECTION_VANESSA_KNOWLEDGE) {
             try {
                 const lexicon = await databases.listDocuments(DATABASE_ID, COLLECTION_VANESSA_KNOWLEDGE, [
                     Query.equal('active', true),
                     Query.equal('category', LEXICON_CATEGORY),
-                    Query.orderAsc('$createdAt'), // ordre stable : indispensable pour que le cache de prompt reste valide
+                    Query.orderAsc('$createdAt'),
                     Query.limit(50),
                 ]);
                 if (lexicon.documents.length > 0) {
-                    lexiconContext = '\n\nVOCABULAIRE À RÉUTILISER (mélange-les naturellement, sans les entasser) :\n' +
-                        lexicon.documents.map((l) => `- ${l.content}`).join('\n');
+                    lexiconContext = LEXICON_INTRO + lexicon.documents.map((l) => `- ${l.content}`).join('\n');
+                    lexiconSource = `complet (${lexicon.documents.length})`;
                 }
             } catch (lexErr) {
                 log(`⚠️ Lexique non chargé (non bloquant) : ${lexErr.message}`);
@@ -309,16 +326,7 @@ export default async ({ req, res, log, error }) => {
             },
             body: JSON.stringify({
                 model: CLAUDE_MODEL,
-                // Deux blocs : la partie fixe (personnalité + lexique, identique
-                // pour tout le monde) est marquée "cacheable" — Anthropic la
-                // relit alors à ~10 % du prix quand elle est déjà en cache.
-                // Le contexte du développeur, qui change à chaque message,
-                // reste hors cache. Aucun changement pour Vanessa : le texte
-                // envoyé à Claude est exactement le même qu'avant.
-                system: [
-                    { type: 'text', text: VANESSA_SYSTEM_PROMPT + lexiconContext, cache_control: { type: 'ephemeral' } },
-                    ...(developerContext ? [{ type: 'text', text: developerContext.trimStart() }] : []),
-                ],
+                system: VANESSA_SYSTEM_PROMPT + lexiconContext + developerContext,
                 messages: normalized,
                 max_tokens: requestedTokens,
             }),
@@ -345,7 +353,7 @@ export default async ({ req, res, log, error }) => {
         const cacheRead = data.usage?.cache_read_input_tokens || 0;
         const cacheWrite = data.usage?.cache_creation_input_tokens || 0;
         const tokensIn = (data.usage?.input_tokens || 0) + cacheRead + cacheWrite;
-        log(`[usage] entrée ${tokensIn} jetons (dont ${cacheRead} lus du cache, ${cacheWrite} écrits au cache), sortie ${data.usage?.output_tokens || 0}`);
+        log(`[usage] lexique ${lexiconSource} | entrée ${tokensIn} jetons (dont ${cacheRead} lus du cache, ${cacheWrite} écrits au cache), sortie ${data.usage?.output_tokens || 0}`);
         const tokensOut = data.usage?.output_tokens || 0;
         const consumed = tokensIn + tokensOut;
 
